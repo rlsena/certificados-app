@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Administração — Certificados</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="topo">
+    <div>
+      <h1>Administração de Certificados</h1>
+      <p class="subtitulo" id="saudacao"></p>
+    </div>
+    <div class="acoes-formulario">
+  <button
+    type="button"
+    class="secundario botao-configuracoes"
+    title="Configurações"
+    aria-label="Abrir configurações"
+    onclick="window.location.href='/admin/config.html'"
+  >
+    ⚙
+  </button>
+
+  <button
+    type="button"
+    class="secundario"
+    onclick="logout()"
+  >
+    Sair
+  </button>
+</div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabUsuarios" class="ativo" onclick="mostrarAba('usuarios')">Usuários</button>
+    <button id="tabResponsaveis" onclick="mostrarAba('responsaveis')">Responsáveis</button>
+    <button id="tabTemplates" onclick="mostrarAba('templates')">Templates</button>
+    <button id="tabTreinamentos" onclick="mostrarAba('treinamentos')">Treinamentos</button>
+    <button id="tabCertificados" onclick="mostrarAba('certificados')">Certificados</button>
+    <button id="tabSolicitacoes" onclick="mostrarAba('solicitacoes')">Solicitações</button>
+  </div>
+
+
+  <!-- USUÁRIOS -->
+  <div id="painelUsuarios">
+    <div class="card">
+      <h2 id="tituloUsuario" style="margin-top:0">Novo usuário</h2>
+      <input id="usuarioId" type="hidden">
+      <label>Perfil</label>
+<select
+  id="usuarioPapel"
+  onchange="atualizarCamposProfissionais()"
+>
+  <option value="aluno">Aluno</option>
+  <option value="admin">Administrador</option>
+</select>
+
+<label>Nome completo</label>
+<input
+  id="usuarioNome"
+  maxlength="120"
+  autocomplete="name"
+>
+
+<label>CPF</label>
+<input
+  id="usuarioCpf"
+  inputmode="numeric"
+  maxlength="14"
+  placeholder="somente números"
+>
+
+<label>Email</label>
+<input
+  id="usuarioEmail"
+  type="email"
+  maxlength="254"
+  autocomplete="email"
+>
+
+<label>
+  Empresa
+  <span
+    id="dicaEmpresa"
+    class="subtitulo"
+  ></span>
+</label>
+<input
+  id="usuarioEmpresa"
+  maxlength="150"
+>
+
+<label>
+  CNPJ
+  <span
+    id="dicaCnpj"
+    class="subtitulo"
+  ></span>
+</label>
+<input
+  id="usuarioCnpj"
+  inputmode="numeric"
+  maxlength="18"
+  placeholder="somente números"
+>
+
+<label>
+  Cargo
+  <span
+    id="dicaCargo"
+    class="subtitulo"
+  ></span>
+</label>
+<input
+  id="usuarioCargo"
+  maxlength="120"
+>
+
+<label>
+  Senha
+  <span
+    class="subtitulo"
+    id="dicaSenha"
+  >
+    (mínimo de 10 caracteres)
+  </span>
+</label>
+<input
+  id="usuarioSenha"
+  type="password"
+  minlength="10"
+  maxlength="128"
+  autocomplete="new-password"
+>   
+ 
+
+      <label class="form-check"><input id="usuarioAtivo" type="checkbox" checked> Usuário ativo</label>
+      <div class="acoes-formulario">
+        <button onclick="salvarUsuario()">Salvar usuário</button>
+        <button id="cancelarEdicaoUsuario" class="secundario" style="display:none" onclick="limparFormularioUsuario()">Cancelar edição</button>
+      </div>
+      <div id="avisoUsuario"></div>
+    </div>
+    <div class="card">
+      <label>Pesquisar usuários</label>
+      <input id="buscaUsuario" placeholder="Nome, CPF ou email" oninput="renderizarUsuarios()">
+      <div class="tabela-responsiva">
+        <table>
+          <thead>
+  <tr>
+    <th>Nome</th>
+    <th>CPF</th>
+    <th>Email</th>
+    <th>Empresa</th>
+    <th>CNPJ</th>
+    <th>Cargo</th>
+    <th>Perfil</th>
+    <th>Status</th>
+    <th>Ações</th>
+  </tr>
+</thead>
+          <tbody id="listaUsuarios"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPONSÁVEIS -->
+  <div id="painelResponsaveis" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">Novo responsável (assinará com certificado A1)</h2>
+      <label>Nome</label>
+      <input id="respNome">
+      <label>CPF</label>
+      <input id="respCpf">
+      <label>Email</label>
+      <input id="respEmail" type="email">
+      <label>Arquivo do certificado (.pfx / .p12)</label>
+      <input id="respArquivo" type="file" accept=".pfx,.p12">
+      <label>Senha do certificado</label>
+      <input id="respSenha" type="password">
+      <button onclick="criarResponsavel()">Enviar dados</button>
+      <button type="button" onclick="cancelarEdicaoResponsavel()">
+    	Cancelar
+      </button>	
+      <div id="avisoResponsavel"></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+ 		 <tr>
+   			 <th>Nome</th>
+   			 <th>CPF</th>
+   			 <th>Email</th>
+   			 <th>Status</th>
+   			 <th>Ações</th>
+ 		 </tr>	
+	</thead>
+        <tbody id="listaResponsaveis"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TEMPLATES -->
+  <div id="painelTemplates" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">Novo template de certificado</h2>
+      <p class="subtitulo">Envie a imagem já pronta (PNG/JPG). Depois de criado, defina a posição de cada campo.</p>
+      <label>Nome do template</label>
+      <input id="tplNome" placeholder="Ex: Certificado padrão 2026">
+      <label>Imagem do certificado</label>
+      <input id="tplArquivo" type="file" accept="image/png,image/jpeg">
+      <label>Largura (px)</label>
+      <input id="tplLargura" type="number" value="2000">
+      <label>Altura (px)</label>
+      <input id="tplAltura" type="number" value="1414">
+      <button onclick="criarTemplate()">Cadastrar template</button>
+      <div id="avisoTemplate"></div>
+    </div>
+    <div id="listaTemplates"></div>
+  </div>
+
+  <!-- TREINAMENTOS -->
+  <div id="painelTreinamentos" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">Novo treinamento</h2>
+      <label>Título</label>
+      <input id="trTitulo">
+      <label>Subtítulo (opcional)</label>
+      <input id="trSubtitulo">
+      <label>Carga horária</label>
+      <input id="trCarga" placeholder="Ex: 40 horas">
+      <label>Responsável</label>
+      <select id="trResponsavel"></select>
+      <label>Template do certificado</label>
+      <select id="trTemplate"></select>
+      <button onclick="criarTreinamento()">Cadastrar treinamento</button>
+      <div id="avisoTreinamento"></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+ 	 <tr>
+   	   <th>Título</th>
+   	   <th>Responsável</th>
+   	 <th>Template</th>
+        </tr>
+      </thead>	
+        <tbody id="listaTreinamentos"></tbody>
+      </table>
+    </div>
+  </div>
+
+<!-- CERTIFICADOS -->
+<div id="painelCertificados" style="display:none">
+  <div class="card">
+    <h2 style="margin-top:0">Associar treinamentos aos alunos</h2>
+
+    <label>Pesquisar aluno</label>
+    <input
+      id="buscaAlunoCertificado"
+      placeholder="Digite o nome do aluno"
+      oninput="pesquisarAlunosCertificados()"
+    >
+
+    <div class="tabela-responsiva">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Email</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody id="listaAlunosCertificados"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div
+    id="painelTreinamentosAluno"
+    class="card"
+    style="display:none"
+  >
+    <h2 id="nomeAlunoCertificado" style="margin-top:0"></h2>
+
+    <div id="listaTreinamentosAluno"></div>
+
+    <button
+      type="button"
+      onclick="salvarTreinamentosAluno()"
+    >
+      Salvar associações
+    </button>
+
+    <div id="avisoAssociacaoCertificado"></div>
+  </div>
+</div>
+
+  <!-- SOLICITAÇÕES -->
+  <div id="painelSolicitacoes" style="display:none">
+    <div class="card">
+      <table>
+        <thead>
+  <tr>
+    <th>Aluno</th>
+    <th>Treinamento</th>
+    <th>Status</th>
+    <th>Solicitado em</th>
+    <th>Baixado em</th>
+  </tr>
+</thead>
+        <tbody id="listaTodasSolicitacoes"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+const usuario = exigirLogin('admin');
+
+if (usuario) {
+  document.getElementById(
+    'saudacao'
+  ).textContent = `Olá, ${usuario.nome}`;
+
+  atualizarCamposProfissionais();
+  carregarUsuarios();
+}
+
+
+function mostrarAba(nome) {
+  for (const id of ['usuarios', 'responsaveis', 'templates', 'treinamentos', 'certificados', 'solicitacoes']) {
+    document.getElementById(`painel${cap(id)}`).style.display = id === nome ? 'block' : 'none';
+    document.getElementById(`tab${cap(id)}`).classList.toggle('ativo', id === nome);
+  }
+  if (nome === 'usuarios') carregarUsuarios();
+  if (nome === 'responsaveis') carregarResponsaveis();
+  if (nome === 'templates') carregarTemplates();
+  if (nome === 'treinamentos') carregarSelects().then(carregarTreinamentos);
+  if (nome === 'certificados') pesquisarAlunosCertificados();
+  if (nome === 'solicitacoes') carregarTodasSolicitacoes();
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+
+// ---------- USUÁRIOS ----------
+let usuariosCache = [];
+
+async function carregarUsuarios() {
+  try {
+    usuariosCache = await api('GET', '/api/admin/usuarios');
+    renderizarUsuarios();
+  } catch (e) {
+    document.getElementById('listaUsuarios').innerHTML = `<tr><td colspan="9"><div class="aviso erro">${escapeHtml(e.message)}</div></td></tr>`;
+  }
+}
+
+function renderizarUsuarios() {
+  const termo = (document.getElementById('buscaUsuario')?.value || '').trim().toLowerCase();
+  
+  const lista = usuariosCache.filter((u) => [u.nome, u.cpf, u.email, u.empresa, u.cnpj, u.cargo, u.papel].some((v) => String(v || '').toLowerCase().includes(termo)));
+
+  document.getElementById('listaUsuarios').innerHTML = lista.map((u) => `
+    <tr>
+      
+      <td>${escapeHtml(u.nome)}</td><td>${escapeHtml(u.cpf)}</td><td>${escapeHtml(u.email)}</td>
+      <td>${escapeHtml(u.empresa || '—')}</td><td>${escapeHtml(u.cnpj || '—')}</td><td>${escapeHtml(u.cargo || '—')}</td>
+      <td>${u.papel === 'admin' ? 'Administrador' : 'Aluno'}</td>
+
+      <td>${u.ativo ? '<span class="badge assinado">ativo</span>' : '<span class="badge erro">inativo</span>'}</td>
+      <td class="acoes-tabela">
+        <button class="pequeno" onclick="editarUsuario(${Number(u.id)})">Editar</button>
+        <button class="pequeno perigo" onclick="excluirUsuario(${Number(u.id)})">Excluir</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="9">Nenhum usuário encontrado.</td></tr>';
+}
+
+function atualizarCamposProfissionais() {
+  const ehAluno =
+    document.getElementById('usuarioPapel').value === 'aluno';
+
+  const texto = ehAluno
+    ? '(obrigatório para alunos)'
+    : '(opcional para administradores)';
+
+  document.getElementById(
+    'dicaEmpresa'
+  ).textContent = texto;
+
+  document.getElementById(
+    'dicaCnpj'
+  ).textContent = texto;
+
+  document.getElementById(
+    'dicaCargo'
+  ).textContent = texto;
+
+  document.getElementById(
+    'usuarioEmpresa'
+  ).required = ehAluno;
+
+  document.getElementById(
+    'usuarioCnpj'
+  ).required = ehAluno;
+
+  document.getElementById(
+    'usuarioCargo'
+  ).required = ehAluno;
+}
+
+
+function editarUsuario(id) {
+  const u = usuariosCache.find((item) => item.id === id);
+  if (!u) return;
+  document.getElementById('usuarioId').value = u.id;
+  document.getElementById('usuarioNome').value = u.nome;
+  document.getElementById('usuarioCpf').value = u.cpf;
+  document.getElementById('usuarioEmail').value = u.email;
+ 
+document.getElementById(
+  'usuarioEmpresa'
+).value = u.empresa || '';
+
+document.getElementById(
+  'usuarioCnpj'
+).value = u.cnpj || '';
+
+document.getElementById(
+  'usuarioCargo'
+).value = u.cargo || '';
+
+ document.getElementById('usuarioPapel').value = u.papel;
+ 
+atualizarCamposProfissionais();
+
+ document.getElementById('usuarioAtivo').checked = Boolean(u.ativo);
+  document.getElementById('usuarioSenha').value = '';
+  document.getElementById('tituloUsuario').textContent = 'Editar usuário';
+  document.getElementById('dicaSenha').textContent = '(deixe em branco para manter a senha atual)';
+  document.getElementById('cancelarEdicaoUsuario').style.display = 'inline-block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function limparFormularioUsuario() {
+  ['usuarioId','usuarioNome','usuarioCpf','usuarioEmail','usuarioEmpresa', 'usuarioCnpj','usuarioCargo','usuarioSenha'].forEach((id) => document.getElementById(id).value = '');
+  document.getElementById('usuarioPapel').value = 'aluno';
+  atualizarCamposProfissionais();
+  document.getElementById('usuarioAtivo').checked = true;
+  document.getElementById('tituloUsuario').textContent = 'Novo usuário';
+  document.getElementById('dicaSenha').textContent = '(mínimo de 10 caracteres)';
+  document.getElementById('cancelarEdicaoUsuario').style.display = 'none';
+}
+
+async function salvarUsuario() {
+  const aviso = document.getElementById('avisoUsuario');
+  aviso.innerHTML = '';
+  const id = document.getElementById('usuarioId').value;
+  
+  const dados = {
+  nome: document.getElementById('usuarioNome').value,
+  cpf: document.getElementById('usuarioCpf').value,
+  email: document.getElementById('usuarioEmail').value,
+  empresa: document.getElementById('usuarioEmpresa').value,
+  cnpj: document.getElementById('usuarioCnpj').value,
+  cargo: document.getElementById('usuarioCargo').value,
+  papel: document.getElementById('usuarioPapel').value,
+  senha: document.getElementById('usuarioSenha').value,
+  ativo: document.getElementById('usuarioAtivo').checked,
+};
+  
+
+  const campoCpf = document.getElementById(
+  'usuarioCpf'
+);
+
+if (!cpfValido(dados.cpf)) {
+  alert(
+    'O CPF informado não é válido. Verifique os números e tente novamente.'
+  );
+
+  campoCpf.value = '';
+  campoCpf.focus();
+
+  return;
+}
+
+const ehAluno = dados.papel === 'aluno';
+
+if (ehAluno && dados.empresa.trim().length < 2) {
+  alert('Informe a empresa do aluno.');
+
+  document.getElementById(
+    'usuarioEmpresa'
+  ).focus();
+
+  return;
+}
+
+if (
+  (ehAluno || dados.cnpj.trim()) &&
+  !cnpjValido(dados.cnpj)
+) {
+  alert(
+    'O CNPJ informado não é válido. Verifique os números e tente novamente.'
+  );
+
+  const campoCnpj = document.getElementById(
+    'usuarioCnpj'
+  );
+
+  campoCnpj.value = '';
+  campoCnpj.focus();
+
+  return;
+}
+
+if (ehAluno && dados.cargo.trim().length < 2) {
+  alert('Informe o cargo do aluno.');
+
+  document.getElementById(
+    'usuarioCargo'
+  ).focus();
+
+  return;
+}
+
+  try {
+    await api(id ? 'PUT' : 'POST', id ? `/api/admin/usuarios/${Number(id)}` : '/api/admin/usuarios', dados);
+    aviso.innerHTML = `<div class="aviso sucesso">Usuário ${id ? 'atualizado' : 'criado'} com sucesso.</div>`;
+    limparFormularioUsuario();
+    await carregarUsuarios();
+  } catch (e) {
+    aviso.innerHTML = `<div class="aviso erro">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function excluirUsuario(id) {
+  const u = usuariosCache.find((item) => item.id === id);
+  if (!u || !confirm(`Excluir o usuário "${u.nome}"? Esta ação não poderá ser desfeita.`)) return;
+  try {
+    await api('DELETE', `/api/admin/usuarios/${id}`);
+    await carregarUsuarios();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+// ---------- RESPONSÁVEIS ----------
+
+async function criarResponsavel() {
+  const aviso = document.getElementById('avisoResponsavel');
+  aviso.innerHTML = '';
+
+const campoCpf = document.getElementById(
+  'respCpf'
+);
+
+if (!cpfValido(campoCpf.value)) {
+  alert(
+    'O CPF informado não é válido. Verifique os números e tente novamente.'
+  );
+
+  campoCpf.value = '';
+  campoCpf.focus();
+
+  return;
+}
+
+  const arquivo =
+    document.getElementById('respArquivo').files[0];
+
+  const senha =
+    document.getElementById('respSenha').value;
+
+  if (!responsavelEmEdicao && !arquivo) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Selecione o certificado digital.</div>';
+    return;
+  }
+
+  if (!responsavelEmEdicao && !senha) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Informe a senha do certificado.</div>';
+    return;
+  }
+
+  if (responsavelEmEdicao && arquivo && !senha) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Informe a senha do novo certificado.</div>';
+    return;
+  }
+
+  const form = new FormData();
+
+  form.append(
+    'nome',
+    document.getElementById('respNome').value
+  );
+
+  form.append(
+    'cpf',
+    document.getElementById('respCpf').value
+  );
+
+  form.append(
+    'email',
+    document.getElementById('respEmail').value
+  );
+
+  if (senha) {
+    form.append('senha_certificado', senha);
+  }
+
+  if (arquivo) {
+    form.append('certificado', arquivo);
+  }
+
+  try {
+    if (responsavelEmEdicao) {
+      await api(
+        'PUT',
+        `/api/admin/responsaveis/${responsavelEmEdicao}`,
+        form,
+        true
+      );
+
+      aviso.innerHTML =
+        '<div class="aviso sucesso">Responsável atualizado com sucesso.</div>';
+    } else {
+      await api(
+        'POST',
+        '/api/admin/responsaveis',
+        form,
+        true
+      );
+
+      aviso.innerHTML =
+        '<div class="aviso sucesso">Responsável cadastrado com sucesso.</div>';
+    }
+
+   cancelarEdicaoResponsavel();
+	
+
+    carregarResponsaveis();
+  } catch (e) {
+    aviso.innerHTML =
+      `<div class="aviso erro">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+
+let responsaveisCarregados = [];
+let responsavelEmEdicao = null;
+
+
+async function carregarResponsaveis() {
+  const tbody = document.getElementById('listaResponsaveis');
+
+  responsaveisCarregados = await api(
+    'GET',
+    '/api/admin/responsaveis'
+  );
+
+  tbody.innerHTML = responsaveisCarregados.map(r => `
+    <tr>
+      <td>${escapeHtml(r.nome)}</td>
+      <td>${escapeHtml(r.cpf)}</td>
+      <td>${escapeHtml(r.email || '')}</td>
+      <td>${r.ativo ? 'Ativo' : 'Inativo'}</td>
+
+<td>
+  <button
+    type="button"
+    class="pequeno"
+    onclick="editarResponsavel(${r.id})"
+  >
+    Editar
+  </button>
+
+  <button
+    type="button"
+    class="pequeno perigo"
+    onclick="excluirResponsavel(${r.id})"
+  >
+    Excluir
+  </button>
+</td>
+
+
+
+
+    </tr>
+  `).join('');
+}
+
+
+async function excluirResponsavel(id) {
+  const responsavel = responsaveisCarregados.find(
+    item => item.id === id
+  );
+
+  if (!responsavel) {
+    return;
+  }
+
+  const confirmou = confirm(
+    `Excluir o responsável "${responsavel.nome}"? Esta ação não poderá ser desfeita.`
+  );
+
+  if (!confirmou) {
+    return;
+  }
+
+  try {
+    await api(
+      'DELETE',
+      `/api/admin/responsaveis/${id}`
+    );
+
+    if (responsavelEmEdicao === id) {
+      cancelarEdicaoResponsavel();
+    }
+
+    await carregarResponsaveis();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+
+function editarResponsavel(id) {
+  const responsavel = responsaveisCarregados.find(
+    r => r.id === id
+  );
+
+  if (!responsavel) {
+    return;
+  }
+
+  responsavelEmEdicao = responsavel.id;
+
+  document.getElementById('respNome').value =
+    responsavel.nome || '';
+
+  document.getElementById('respCpf').value =
+    responsavel.cpf || '';
+
+  document.getElementById('respEmail').value =
+    responsavel.email || '';
+
+  document.getElementById('respSenha').value = '';
+  document.getElementById('respArquivo').value = '';
+
+  document.getElementById('avisoResponsavel').innerHTML =
+  '<div class="aviso">Modo de edição. Altere apenas os campos desejados. A senha e o certificado só precisam ser informados caso deseje atualizá-los.</div>';
+}
+
+function cancelarEdicaoResponsavel() {
+  responsavelEmEdicao = null;
+
+  [
+    'respNome',
+    'respCpf',
+    'respEmail',
+    'respSenha'
+  ].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  document.getElementById('respArquivo').value = '';
+  document.getElementById('avisoResponsavel').innerHTML = '';
+}
+
+// ---------- TEMPLATES ----------
+async function criarTemplate() {
+  const aviso = document.getElementById('avisoTemplate');
+  aviso.innerHTML = '';
+  const arquivo = document.getElementById('tplArquivo').files[0];
+  if (!arquivo) { aviso.innerHTML = '<div class="aviso erro">Selecione a imagem</div>'; return; }
+
+  const form = new FormData();
+  form.append('nome', document.getElementById('tplNome').value);
+  form.append('largura_px', document.getElementById('tplLargura').value);
+  form.append('altura_px', document.getElementById('tplAltura').value);
+  form.append('imagem', arquivo);
+
+  try {
+    await api('POST', '/api/admin/templates', form, true);
+    aviso.innerHTML = '<div class="aviso sucesso">Template criado. Configure os campos abaixo.</div>';
+    document.getElementById('tplNome').value = '';
+    document.getElementById('tplArquivo').value = '';
+    carregarTemplates();
+  } catch (e) {
+    aviso.innerHTML = `<div class="aviso erro">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+const CAMPOS_DISPONIVEIS = [
+  'nome',
+  'cpf',
+  'empresa',
+  'cnpj',
+  'cargo',
+  'treinamento',
+  'subtitulo',
+  'carga_horaria',
+  'responsavel',
+  'data'
+];
+
+const DADOS_MOCK = {
+  nome: 'Mariana de Souza Almeida',
+  cpf: '123.456.789-00',
+  empresa: 'Empresa Exemplo Ltda.',
+  cnpj: '12.345.678/0001-90',
+  cargo: 'Analista Administrativo',
+  treinamento: 'NR-10 — Segurança em Instalações e Serviços em Eletricidade',
+  subtitulo: 'Capacitação profissional em segurança elétrica',
+  carga_horaria: '40',
+  responsavel: 'Thiago Xavier Gomes',
+  data: '21 de julho de 2026'
+};
+
+const POSICOES_INICIAIS = {
+  nome: {
+    xPercentual: 50,
+    yPercentual: 35,
+    tamanho: 42,
+    alinhamento: 'center',
+    cor: '#123524'
+  },
+
+  cpf: {
+    xPercentual: 50,
+    yPercentual: 41,
+    tamanho: 20,
+    alinhamento: 'center',
+    cor: '#333333'
+  },
+
+empresa: {
+  xPercentual: 50,
+  yPercentual: 44,
+  tamanho: 22,
+  alinhamento: 'center',
+  cor: '#333333'
+},
+
+cnpj: {
+  xPercentual: 50,
+  yPercentual: 47,
+  tamanho: 18,
+  alinhamento: 'center',
+  cor: '#333333'
+},
+
+cargo: {
+  xPercentual: 50,
+  yPercentual: 49.5,
+  tamanho: 20,
+  alinhamento: 'center',
+  cor: '#333333'
+},
+
+  treinamento: {
+    xPercentual: 50,
+    yPercentual: 52,
+    tamanho: 30,
+    alinhamento: 'center',
+    cor: '#123524'
+  },
+
+  subtitulo: {
+    xPercentual: 50,
+    yPercentual: 58,
+    tamanho: 22,
+    alinhamento: 'center',
+    cor: '#333333'
+  },
+
+  carga_horaria: {
+    xPercentual: 50,
+    yPercentual: 66,
+    tamanho: 24,
+    alinhamento: 'center',
+    cor: '#123524'
+  },
+
+  responsavel: {
+    xPercentual: 25,
+    yPercentual: 81,
+    tamanho: 22,
+    alinhamento: 'center',
+    cor: '#123524'
+  },
+
+  data: {
+    xPercentual: 75,
+    yPercentual: 81,
+    tamanho: 20,
+    alinhamento: 'center',
+    cor: '#123524'
+  }
+};
+
+async function carregarTemplates() {
+  const div = document.getElementById('listaTemplates');
+  const templates = await api('GET', '/api/admin/templates');
+
+  div.innerHTML = templates.map(t => {
+    const imagemUrl =
+      '/' + t.imagem_path.split('/').slice(-3).join('/');
+
+    return `
+      <div class="card">
+        <strong>${escapeHtml(t.nome)}</strong>
+
+        <span class="subtitulo">
+          (${t.largura_px}×${t.altura_px}px)
+        </span>
+
+        <div
+          style="
+            margin: 14px 0 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #f8fafc;
+          "
+        >
+          <svg
+            id="preview-${t.id}"
+            viewBox="0 0 ${t.largura_px} ${t.altura_px}"
+            xmlns="http://www.w3.org/2000/svg"
+            style="
+              display: block;
+              width: 100%;
+              height: auto;
+            "
+          >
+            <image
+              href="${imagemUrl}"
+              x="0"
+              y="0"
+              width="${t.largura_px}"
+              height="${t.altura_px}"
+              preserveAspectRatio="none"
+            />
+
+            <g id="textos-preview-${t.id}"></g>
+          </svg>
+        </div>
+
+        <h2 style="margin-top:0">
+          Posição dos campos
+        </h2>
+
+        <p class="subtitulo">
+          As coordenadas usam como origem o canto superior esquerdo
+          da imagem. Os dados exibidos acima são apenas exemplos.
+        </p>
+
+        <div id="campos-${t.id}">
+          ${CAMPOS_DISPONIVEIS
+            .map(chave => linhaCampo(t, chave))
+            .join('')}
+        </div>
+
+        <button
+          class="pequeno"
+          onclick="salvarCampos(${t.id})"
+        >
+          Salvar posições
+        </button>
+
+        <div id="avisoCampos-${t.id}"></div>
+      </div>
+    `;
+  }).join('');
+
+  templates.forEach(t => atualizarPreview(t.id));
+}
+
+function linhaCampo(template, chave) {
+  const existente =
+    (template.campos || []).find(c => c.chave === chave) || {};
+
+  const posicaoInicial = POSICOES_INICIAIS[chave];
+
+  const xInicial =
+    existente.x ??
+    (
+      posicaoInicial
+        ? Math.round(
+            template.largura_px *
+            posicaoInicial.xPercentual /
+            100
+          )
+        : ''
+    );
+
+  const yInicial =
+    existente.y ??
+    (
+      posicaoInicial
+        ? Math.round(
+            template.altura_px *
+            posicaoInicial.yPercentual /
+            100
+          )
+        : ''
+    );
+
+  const tamanhoInicial =
+    existente.tamanho_fonte ??
+    posicaoInicial?.tamanho ??
+    24;
+
+  const alinhamentoInicial =
+    existente.alinhamento ??
+    posicaoInicial?.alinhamento ??
+    'center';
+
+  const corInicial =
+    existente.cor ??
+    posicaoInicial?.cor ??
+    '#000000';
+
+  return `
+    <div
+      style="
+        display:flex;
+        gap:8px;
+        align-items:end;
+        margin-bottom:8px;
+        flex-wrap:wrap;
+      "
+    >
+      <div style="width:120px">
+        <label>${formatarNomeCampo(chave)}</label>
+      </div>
+
+      <div>
+        <label>X</label>
+
+        <input
+          type="number"
+          id="x-${template.id}-${chave}"
+          value="${xInicial}"
+          style="width:80px"
+          oninput="atualizarPreview(${template.id})"
+        >
+      </div>
+
+      <div>
+        <label>Y</label>
+
+        <input
+          type="number"
+          id="y-${template.id}-${chave}"
+          value="${yInicial}"
+          style="width:80px"
+          oninput="atualizarPreview(${template.id})"
+        >
+      </div>
+
+      <div>
+        <label>Tam. fonte</label>
+
+        <input
+          type="number"
+          id="tam-${template.id}-${chave}"
+          value="${tamanhoInicial}"
+          style="width:75px"
+          oninput="atualizarPreview(${template.id})"
+        >
+      </div>
+
+      <div>
+        <label>Alinhamento</label>
+
+        <select
+          id="alin-${template.id}-${chave}"
+          style="width:105px"
+          onchange="atualizarPreview(${template.id})"
+        >
+          <option
+            value="left"
+            ${alinhamentoInicial === 'left' ? 'selected' : ''}
+          >
+            esquerda
+          </option>
+
+          <option
+            value="center"
+            ${alinhamentoInicial === 'center' ? 'selected' : ''}
+          >
+            centro
+          </option>
+
+          <option
+            value="right"
+            ${alinhamentoInicial === 'right' ? 'selected' : ''}
+          >
+            direita
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Cor</label>
+
+        <input
+          type="color"
+          id="cor-${template.id}-${chave}"
+          value="${corInicial}"
+          oninput="atualizarPreview(${template.id})"
+        >
+      </div>
+    </div>
+  `;
+}
+
+
+function formatarNomeCampo(chave) {
+  const nomes = {
+    nome: 'Nome do aluno',
+    cpf: 'CPF do aluno',
+    empresa: 'Empresa',
+    cnpj: 'CNPJ da empresa',
+    cargo: 'Cargo do aluno',
+    treinamento: 'Treinamento',
+    subtitulo: 'Subtítulo',
+    carga_horaria: 'Carga horária',
+    responsavel: 'Responsável',
+    data: 'Data'
+  };
+
+  return nomes[chave] || chave;
+}
+
+function alinhamentoSvg(alinhamento) {
+  if (alinhamento === 'center') {
+    return 'middle';
+  }
+
+  if (alinhamento === 'right') {
+    return 'end';
+  }
+
+  return 'start';
+}
+
+function atualizarPreview(templateId) {
+  const grupo =
+    document.getElementById(`textos-preview-${templateId}`);
+
+  if (!grupo) {
+    return;
+  }
+
+  const textos = CAMPOS_DISPONIVEIS.map(chave => {
+    const inputX =
+      document.getElementById(`x-${templateId}-${chave}`);
+
+    const inputY =
+      document.getElementById(`y-${templateId}-${chave}`);
+
+    const inputTamanho =
+      document.getElementById(`tam-${templateId}-${chave}`);
+
+    const inputAlinhamento =
+      document.getElementById(`alin-${templateId}-${chave}`);
+
+    const inputCor =
+      document.getElementById(`cor-${templateId}-${chave}`);
+
+    if (
+      !inputX ||
+      !inputY ||
+      inputX.value === '' ||
+      inputY.value === ''
+    ) {
+      return '';
+    }
+
+    const x = Number(inputX.value);
+    const y = Number(inputY.value);
+    const tamanho = Number(inputTamanho.value) || 24;
+    const alinhamento =
+      alinhamentoSvg(inputAlinhamento.value);
+    const cor = inputCor.value || '#000000';
+    const texto = escapeHtml(DADOS_MOCK[chave] || chave);
+
+    return `
+      <text
+        x="${x}"
+        y="${y}"
+        font-family="Helvetica, Arial, sans-serif"
+        font-size="${tamanho}"
+        fill="${cor}"
+        text-anchor="${alinhamento}"
+      >
+        ${texto}
+      </text>
+    `;
+  }).join('');
+
+  grupo.innerHTML = textos;
+}      
+
+async function salvarCampos(templateId) {
+  const aviso = document.getElementById(`avisoCampos-${templateId}`);
+  const campos = CAMPOS_DISPONIVEIS
+    .map(chave => ({
+      chave,
+      x: Number(document.getElementById(`x-${templateId}-${chave}`).value),
+      y: Number(document.getElementById(`y-${templateId}-${chave}`).value),
+      tamanho_fonte: Number(document.getElementById(`tam-${templateId}-${chave}`).value) || 24,
+      alinhamento: document.getElementById(`alin-${templateId}-${chave}`).value,
+      cor: document.getElementById(`cor-${templateId}-${chave}`).value,
+    }))
+    .filter(c => !Number.isNaN(c.x) && !Number.isNaN(c.y) && document.getElementById(`x-${templateId}-${c.chave}`).value !== '');
+
+  try {
+    await api('PUT', `/api/admin/templates/${templateId}/campos`, { campos });
+    aviso.innerHTML = '<div class="aviso sucesso">Posições salvas.</div>';
+  } catch (e) {
+    aviso.innerHTML = `<div class="aviso erro">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+// ---------- CERTIFICADOS ----------
+
+let alunoCertificadoSelecionado = null;
+let alunosCertificadosCarregados = [];
+
+async function pesquisarAlunosCertificados() {
+  const tbody = document.getElementById(
+    'listaAlunosCertificados'
+  );
+
+  const busca = document
+    .getElementById('buscaAlunoCertificado')
+    .value
+    .trim();
+
+  try {
+    const alunos = await api(
+      'GET',
+      `/api/admin/certificados/alunos?busca=${encodeURIComponent(busca)}`
+    );
+
+    alunosCertificadosCarregados = alunos;
+
+    if (alunos.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4">
+            Nenhum aluno encontrado.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = alunos.map(aluno => `
+      <tr>
+        <td>${escapeHtml(aluno.nome)}</td>
+        <td>${escapeHtml(aluno.cpf)}</td>
+        <td>${escapeHtml(aluno.email)}</td>
+        <td>
+          <button
+            type="button"
+            class="pequeno"
+            onclick="selecionarAlunoCertificado(${aluno.id})"
+          >
+            Selecionar
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4">
+          <div class="aviso erro">
+            ${escapeHtml(e.message)}
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+}
+
+async function selecionarAlunoCertificado(id) {
+  const aluno = alunosCertificadosCarregados.find(
+    item => item.id === id
+  );
+
+  if (!aluno) {
+    return;
+  }
+
+  alunoCertificadoSelecionado = aluno.id;
+
+  const painel = document.getElementById(
+    'painelTreinamentosAluno'
+  );
+
+  const lista = document.getElementById(
+    'listaTreinamentosAluno'
+  );
+
+  document.getElementById(
+    'nomeAlunoCertificado'
+  ).textContent = `Treinamentos de ${aluno.nome}`;
+
+  document.getElementById(
+    'avisoAssociacaoCertificado'
+  ).innerHTML = '';
+
+  painel.style.display = 'block';
+  lista.innerHTML = '<p>Carregando treinamentos...</p>';
+
+  try {
+    const treinamentos = await api(
+      'GET',
+      `/api/admin/certificados/alunos/${aluno.id}/treinamentos`
+    );
+
+    if (treinamentos.length === 0) {
+      lista.innerHTML = `
+        <p class="subtitulo">
+          Nenhum treinamento ativo cadastrado.
+        </p>
+      `;
+      return;
+    }
+
+    lista.innerHTML = treinamentos.map(treinamento => `
+      <label class="form-check">
+        <input
+          type="checkbox"
+          class="treinamento-aluno"
+          value="${treinamento.id}"
+          ${treinamento.associado ? 'checked' : ''}
+        >
+
+        ${escapeHtml(treinamento.titulo)}
+        — ${escapeHtml(treinamento.carga_horaria)}
+      </label>
+    `).join('');
+  } catch (e) {
+    lista.innerHTML = `
+      <div class="aviso erro">
+        ${escapeHtml(e.message)}
+      </div>
+    `;
+  }
+}
+
+async function salvarTreinamentosAluno() {
+  const aviso = document.getElementById(
+    'avisoAssociacaoCertificado'
+  );
+
+  aviso.innerHTML = '';
+
+  if (!alunoCertificadoSelecionado) {
+    aviso.innerHTML = `
+      <div class="aviso erro">
+        Selecione um aluno.
+      </div>
+    `;
+    return;
+  }
+
+  const treinamentoIds = Array.from(
+    document.querySelectorAll(
+      '.treinamento-aluno:checked'
+    )
+  ).map(checkbox => Number(checkbox.value));
+
+  try {
+    await api(
+      'PUT',
+      `/api/admin/certificados/alunos/${alunoCertificadoSelecionado}/treinamentos`,
+      {
+        treinamento_ids: treinamentoIds
+      }
+    );
+
+    aviso.innerHTML = `
+      <div class="aviso sucesso">
+        Associações atualizadas com sucesso.
+      </div>
+    `;
+  } catch (e) {
+    aviso.innerHTML = `
+      <div class="aviso erro">
+        ${escapeHtml(e.message)}
+      </div>
+    `;
+  }
+}
+
+
+// ---------- TREINAMENTOS ----------
+async function carregarSelects() {
+  const [responsaveis, templates] = await Promise.all([
+    api('GET', '/api/admin/responsaveis'),
+    api('GET', '/api/admin/templates'),
+  ]);
+  document.getElementById('trResponsavel').innerHTML = responsaveis
+    .filter(r => r.ativo)
+    .map(r => `<option value="${r.id}">${escapeHtml(r.nome)}</option>`).join('');
+  document.getElementById('trTemplate').innerHTML =
+  '<option value="">Selecione um template</option>' +
+  templates
+    .filter(t => t.ativo)
+    .map(t => `
+      <option value="${t.id}">
+        ${escapeHtml(t.nome)}
+      </option>
+    `)
+    .join('');
+}
+
+async function criarTreinamento() {
+  const aviso = document.getElementById('avisoTreinamento');
+  aviso.innerHTML = '';
+  try {
+    await api('POST', '/api/admin/treinamentos', {
+      titulo: document.getElementById('trTitulo').value,
+      subtitulo: document.getElementById('trSubtitulo').value,
+      carga_horaria: document.getElementById('trCarga').value,
+      responsavel_id: document.getElementById('trResponsavel').value,
+      template_id: document.getElementById('trTemplate').value,
+    });
+    aviso.innerHTML = '<div class="aviso sucesso">Treinamento cadastrado.</div>';
+    ['trTitulo','trSubtitulo','trCarga'].forEach(id => document.getElementById(id).value = '');
+    carregarTreinamentos();
+  } catch (e) {
+    aviso.innerHTML = `<div class="aviso erro">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function carregarTreinamentos() {
+  const tbody = document.getElementById('listaTreinamentos');
+
+  const treinamentos = await api(
+    'GET',
+    '/api/admin/treinamentos'
+  );
+
+  tbody.innerHTML = treinamentos.map(t => `
+    <tr>
+      <td>${escapeHtml(t.titulo)}</td>
+      <td>${escapeHtml(t.responsavel_nome)}</td>
+      <td>${escapeHtml(t.template_nome)}</td>
+    </tr>
+  `).join('');
+}
+
+
+// ---------- SOLICITAÇÕES ----------
+async function carregarTodasSolicitacoes() {
+  const tbody = document.getElementById('listaTodasSolicitacoes');
+  const solicitacoes = await api('GET', '/api/admin/solicitacoes');
+  tbody.innerHTML = solicitacoes.map(s => `
+    <tr>
+      <td>${escapeHtml(s.aluno_nome)}</td>
+      <td>${escapeHtml(s.treinamento_titulo)}</td>
+      <td><span class="badge ${s.status}">${s.status}</span></td>
+      <td>${formatarDataSqlite(s.criado_em)}</td>
+<td>
+  ${
+    s.baixado_em
+      ? formatarDataSqlite(s.baixado_em)
+      : '—'
+  }
+</td>
+    </tr>
+  `).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Configuração inicial</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        linear-gradient(
+          135deg,
+          #0f172a,
+          #1e3a5f
+        );
+      color: #1f2937;
+    }
+
+    .setup-container {
+      width: 100%;
+      max-width: 520px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .setup-header {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .setup-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-size: 30px;
+    }
+
+    .setup-header h1 {
+      margin-bottom: 10px;
+      font-size: 26px;
+      color: #0f172a;
+    }
+
+    .setup-header p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #0f172a;
+      background-color: #ffffff;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow:
+        0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .form-group input::placeholder {
+      color: #94a3b8;
+    }
+
+    .password-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    button {
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 8px;
+      background-color: #0369a1;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition:
+        background-color 0.2s,
+        transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #075985;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #mensagem {
+      min-height: 20px;
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #dc2626;
+    }
+
+    .security-note {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+      color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+      }
+
+      .setup-container {
+        padding: 26px 20px;
+      }
+
+      .setup-header h1 {
+        font-size: 23px;
+      }
+    }
+
+.recovery-section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.recovery-section h2 {
+  margin-bottom: 8px;
+  font-size: 19px;
+  color: #0f172a;
+}
+
+.recovery-section > p {
+  margin-bottom: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.recovery-section input[type="file"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.botao-recuperar {
+  background-color: #166534;
+}
+
+.botao-recuperar:hover {
+  background-color: #14532d;
+}
+
+#mensagemRecuperacao {
+  min-height: 20px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #dc2626;
+}
+  </style>
+</head>
+
+<body>
+  <main class="setup-container">
+    <header class="setup-header">
+      <div class="setup-icon">⚙</div>
+
+      <h1>Configuração inicial</h1>
+
+      <p>
+        Crie a primeira conta administrativa para começar
+        a utilizar o sistema de certificados.
+      </p>
+    </header>
+
+    <form id="setupForm">
+      <div class="form-group">
+        <label for="nome">Nome completo</label>
+
+        <input
+          type="text"
+          id="nome"
+          name="nome"
+          placeholder="Digite o nome do administrador"
+          autocomplete="name"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="cpf">CPF</label>
+
+        <input
+          type="text"
+          id="cpf"
+          name="cpf"
+          placeholder="000.000.000-00"
+          inputmode="numeric"
+          autocomplete="off"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="administrador@empresa.com"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="senha">Senha</label>
+
+        <input
+          type="password"
+          id="senha"
+          name="senha"
+          placeholder="Crie uma senha segura"
+          autocomplete="new-password"
+          minlength="10"
+          required
+        >
+
+        <div class="password-hint">
+          A senha deve possuir pelo menos 10 caracteres.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmarSenha">
+          Confirmar senha
+        </label>
+
+        <input
+          type="password"
+          id="confirmarSenha"
+          name="confirmarSenha"
+          placeholder="Digite novamente a senha"
+          autocomplete="new-password"
+          minlength="10"
+          required
+        >
+      </div>
+
+      <button type="submit" id="botaoInicializar">
+        Inicializar sistema
+      </button>
+
+      <p id="mensagem"></p>
+    </form>
+
+<section class="recovery-section">
+  <h2>Recuperar backup existente</h2>
+
+  <p>
+    Se o sistema foi restaurado ou reinstalado,
+    recupere os dados utilizando um arquivo
+    <strong>.certbackup</strong>.
+  </p>
+
+  <div class="form-group">
+    <label for="arquivoBackupInicial">
+      Arquivo de backup
+    </label>
+
+    <input
+      type="file"
+      id="arquivoBackupInicial"
+      accept=".certbackup"
+    >
+  </div>
+
+  <div class="form-group">
+    <label for="senhaBackupInicial">
+      Senha utilizada na criação do backup
+    </label>
+
+    <input
+      type="password"
+      id="senhaBackupInicial"
+      autocomplete="current-password"
+      placeholder="Informe a senha do backup"
+    >
+  </div>
+
+  <button
+    type="button"
+    class="botao-recuperar"
+    id="botaoRecuperarBackup"
+    onclick="recuperarBackupInicial()"
+  >
+    Recuperar backup
+  </button>
+
+  <p id="mensagemRecuperacao"></p>
+</section>
+
+    <div class="security-note">
+      Esta configuração poderá ser realizada apenas uma vez.
+      A conta criada receberá permissões administrativas.
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+
+  <script>
+    const form = document.getElementById('setupForm');
+    const mensagem = document.getElementById('mensagem');
+    const botaoInicializar =
+      document.getElementById('botaoInicializar');
+
+    async function verificarInicializacao() {
+      try {
+        const status = await api(
+          'GET',
+          '/api/auth/status-inicializacao'
+        );
+
+        if (status.sistemaInicializado) {
+          window.location.href = '/login.html';
+        }
+      } catch (e) {
+        mensagem.textContent =
+          'Não foi possível verificar o estado do sistema.';
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      mensagem.textContent = '';
+
+      const senha =
+        document.getElementById('senha').value;
+
+      const confirmarSenha =
+        document.getElementById('confirmarSenha').value;
+
+      if (senha !== confirmarSenha) {
+        mensagem.textContent =
+          'As senhas não coincidem.';
+        return;
+      }
+
+      botaoInicializar.disabled = true;
+      botaoInicializar.textContent =
+        'Inicializando...';
+
+      try {
+        await api(
+          'POST',
+          '/api/auth/inicializar',
+          {
+            nome:
+              document.getElementById('nome').value,
+
+            cpf:
+              document.getElementById('cpf').value,
+
+            email:
+              document.getElementById('email').value,
+
+            senha,
+            confirmarSenha
+          }
+        );
+
+        window.location.href = '/login.html';
+      } catch (e) {
+        mensagem.textContent = e.message;
+
+        botaoInicializar.disabled = false;
+        botaoInicializar.textContent =
+          'Inicializar sistema';
+      }
+    });
+
+async function recuperarBackupInicial() {
+  const arquivo = document.getElementById(
+    'arquivoBackupInicial'
+  ).files[0];
+
+  const senha = document.getElementById(
+    'senhaBackupInicial'
+  ).value;
+
+  const mensagemRecuperacao =
+    document.getElementById(
+      'mensagemRecuperacao'
+    );
+
+  const botao = document.getElementById(
+    'botaoRecuperarBackup'
+  );
+
+  mensagemRecuperacao.textContent = '';
+  mensagemRecuperacao.style.color = '#dc2626';
+
+  if (!arquivo) {
+    mensagemRecuperacao.textContent =
+      'Selecione o arquivo .certbackup.';
+
+    document.getElementById(
+      'arquivoBackupInicial'
+    ).focus();
+
+    return;
+  }
+
+  if (!senha) {
+    mensagemRecuperacao.textContent =
+      'Informe a senha utilizada na criação do backup.';
+
+    document.getElementById(
+      'senhaBackupInicial'
+    ).focus();
+
+    return;
+  }
+
+  const confirmou = confirm(
+    'Deseja recuperar todos os dados presentes neste backup?'
+  );
+
+  if (!confirmou) {
+    return;
+  }
+
+  const textoOriginal = botao.textContent;
+
+  botao.disabled = true;
+  botao.textContent = 'Recuperando...';
+
+  const formulario = new FormData();
+
+  formulario.append(
+    'backup',
+    arquivo
+  );
+
+  formulario.append(
+    'senha',
+    senha
+  );
+
+  try {
+    const resposta = await fetch(
+      '/api/auth/recuperar-backup',
+      {
+        method: 'POST',
+        body: formulario
+      }
+    );
+
+    const dados = await resposta
+      .json()
+      .catch(() => ({}));
+
+    if (!resposta.ok) {
+      throw new Error(
+        dados.erro ||
+        'Não foi possível recuperar o backup.'
+      );
+    }
+
+    mensagemRecuperacao.style.color =
+      '#166534';
+
+    mensagemRecuperacao.textContent =
+      dados.mensagem ||
+      'Backup recuperado com sucesso.';
+
+    alert(
+      'Backup recuperado com sucesso. Faça login com um usuário presente no backup.'
+    );
+
+    window.location.href = '/login.html';
+  } catch (erro) {
+    mensagemRecuperacao.textContent =
+      erro.message;
+
+    document.getElementById(
+      'senhaBackupInicial'
+    ).value = '';
+
+    document.getElementById(
+      'senhaBackupInicial'
+    ).focus();
+  } finally {
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+  }
+}
+
+    verificarInicializacao();
+  </script>
+</body>
+</html>

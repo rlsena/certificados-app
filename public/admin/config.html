@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+  <title>Configurações — Certificados</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <div class="container">
+    <div class="topo">
+      <div>
+        <h1>Configurações do Sistema</h1>
+        <p
+          class="subtitulo"
+          id="saudacao"
+        ></p>
+      </div>
+
+      <div class="acoes-formulario">
+        <button
+          type="button"
+          class="secundario"
+          onclick="window.location.href='/admin/'"
+        >
+          Voltar
+        </button>
+
+        <button
+          type="button"
+          class="secundario"
+          onclick="logout()"
+        >
+          Sair
+        </button>
+      </div>
+    </div>
+
+    <!-- RESTAURAÇÃO DE FÁBRICA -->
+    <div class="card">
+      <h2 style="margin-top:0">
+        Restauração do sistema
+      </h2>
+
+      <p>
+        A restauração retornará o sistema ao padrão de
+        fábrica. Todos os dados serão apagados, incluindo
+        usuários, responsáveis, treinamentos, templates,
+        associações e históricos.
+      </p>
+
+      <p class="aviso erro">
+        Esta ação não poderá ser desfeita.
+        É recomendada a realização de um Backup antes.
+        O log de atividades será preservado.
+      </p>
+
+      <button
+        type="button"
+        class="perigo"
+        id="btnRestaurarSistema"
+        onclick="restaurarSistema()"
+      >
+        Restaurar padrão de fábrica
+      </button>
+    </div>
+
+    <!-- BACKUP -->
+    <div class="card">
+      <h2 style="margin-top:0">
+        Backup
+      </h2>
+
+      <p>
+        Crie um backup completo e criptografado dos dados
+        do sistema. A senha sua atual será necessária
+        para proteger o arquivo. Guarde-a com cuidado. 
+        Caso perca sua senha atual, realize um novo Backup com a nova senha.
+      </p>
+
+      <button
+        type="button"
+        id="btnCriarBackup"
+        onclick="abrirDialogBackup()"
+      >
+        Criar e baixar backup
+      </button>
+    </div>
+
+    <!-- RECUPERAÇÃO -->
+    <div class="card">
+      <h2 style="margin-top:0">
+        Recuperar backup
+      </h2>
+
+      <p>
+        Selecione um arquivo de backup criado pelo sistema.
+        Será solicitada a sua senha utilizada na criação do backlup.
+      </p>
+
+      <label>Arquivo de backup</label>
+
+      <input
+        type="file"
+        id="arquivoBackup"
+        accept=".certbackup"        
+      >
+
+      <button
+        type="button"
+        id="btnRecuperarBackup"
+        onclick="abrirDialogRecuperacao()"
+      >
+        Recuperar backup
+      </button>
+    </div>
+
+    <!-- LOG DE ATIVIDADES -->
+    <div class="card">
+      <h2 style="margin-top:0">
+        Log de atividades
+      </h2>
+
+      <p>
+        As operações realizadas nesta área serão registradas
+        com data, hora, ação, usuário e resultado.
+      </p>
+
+      <p>
+  O arquivo contém as atividades de configuração realizadas
+  nos últimos 90 dias.
+</p>
+
+<button
+  type="button"
+  id="btnBaixarLog"
+  onclick="baixarLogAtividades()"
+>
+  Baixar log de atividades
+</button>
+
+    </div>
+  </div>
+
+<dialog id="dialogBackup">
+  <form method="dialog" class="card">
+    <h2>Criar backup criptografado</h2>
+
+    <p>
+      Informe sua senha atual de administrador.
+      Ela será necessária para recuperar este backup.
+    </p>
+
+    <label for="senhaBackup">
+      Senha
+    </label>
+
+    <input
+      type="password"
+      id="senhaBackup"
+      autocomplete="current-password"
+    >
+
+    <div class="acoes">
+      <button
+        type="button"
+        onclick="fecharDialogBackup()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        id="btnConfirmarBackup"
+        onclick="confirmarCriacaoBackup()"
+      >
+        Criar backup
+      </button>
+    </div>
+
+    <div id="avisoBackup"></div>
+  </form>
+</dialog>
+
+<dialog id="dialogRecuperacao">
+  <form method="dialog" class="card">
+    <h2>Recuperar backup</h2>
+
+    <p id="arquivoRecuperacaoSelecionado"></p>
+
+    <p class="aviso erro">
+      A recuperação substituirá todos os dados atuais
+      pelos dados presentes no backup.
+    </p>
+
+    <label for="senhaRecuperacao">
+      Senha utilizada na criação do backup
+    </label>
+
+    <input
+      type="password"
+      id="senhaRecuperacao"
+      autocomplete="current-password"
+    >
+
+    <div class="acoes">
+      <button
+        type="button"
+        onclick="fecharDialogRecuperacao()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="perigo"
+        id="btnConfirmarRecuperacao"
+        onclick="confirmarRecuperacaoBackup()"
+      >
+        Confirmar recuperação
+      </button>
+    </div>
+
+    <div id="avisoRecuperacao"></div>
+  </form>
+</dialog>
+
+<dialog id="dialogRestauracao">
+  <form method="dialog" class="card">
+    <h2>Confirmar restauração</h2>
+
+    <p>
+      Informe sua senha de administrador para continuar.
+    </p>
+
+    <label for="senhaRestauracao">
+      Senha
+    </label>
+
+    <input
+      type="password"
+      id="senhaRestauracao"
+      autocomplete="current-password"
+    >
+
+    <div class="acoes">
+      <button
+        type="button"
+        onclick="fecharDialogRestauracao()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="perigo"
+        id="btnConfirmarRestauracao"
+        onclick="confirmarRestauracaoSistema()"
+      >
+        Confirmar restauração
+      </button>
+    </div>
+
+    <div id="avisoRestauracao"></div>
+  </form>
+</dialog>
+
+  <script src="/js/api.js"></script>
+
+  <script>
+    const usuario = exigirLogin('admin');
+
+    if (usuario) {
+      document.getElementById(
+        'saudacao'
+      ).textContent = `Olá, ${usuario.nome}`;
+    }
+
+    async function baixarLogAtividades() {
+  const botao = document.getElementById(
+    'btnBaixarLog'
+  );
+
+  const textoOriginal = botao.textContent;
+
+  botao.disabled = true;
+  botao.textContent = 'Preparando log...';
+
+  try {
+    const resposta = await fetch(
+      '/api/admin/configuracoes/log',
+      {
+        headers: {
+          Authorization: `Bearer ${getToken()}`
+        }
+      }
+    );
+
+    if (!resposta.ok) {
+      const dados = await resposta
+        .json()
+        .catch(() => ({}));
+
+      throw new Error(
+        dados.erro ||
+        'Não foi possível baixar o log.'
+      );
+    }
+
+    const arquivo = await resposta.blob();
+    const urlTemporaria = URL.createObjectURL(arquivo);
+
+    const link = document.createElement('a');
+    link.href = urlTemporaria;
+    link.download = 'config.log';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(urlTemporaria);
+    }, 1000);
+  } catch (e) {
+    alert(`Erro: ${e.message}`);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+  }
+}
+
+function restaurarSistema() {
+  const confirmou = confirm(
+    'A restauração apagará todos os dados do sistema, inclusive usuários. Essa ação não poderá ser desfeita. Deseja continuar?'
+  );
+
+  if (!confirmou) {
+    return;
+  }
+
+  const dialog = document.getElementById('dialogRestauracao');
+  const senha = document.getElementById('senhaRestauracao');
+  const aviso = document.getElementById('avisoRestauracao');
+
+  senha.value = '';
+  aviso.innerHTML = '';
+
+  dialog.showModal();
+  senha.focus();
+}
+
+function fecharDialogRestauracao() {
+  const dialog = document.getElementById('dialogRestauracao');
+
+  document.getElementById('senhaRestauracao').value = '';
+  document.getElementById('avisoRestauracao').innerHTML = '';
+
+  dialog.close();
+}
+
+async function confirmarRestauracaoSistema() {
+  const senha = document.getElementById('senhaRestauracao').value;
+  const aviso = document.getElementById('avisoRestauracao');
+  const botao = document.getElementById('btnConfirmarRestauracao');
+
+  aviso.innerHTML = '';
+
+  if (!senha) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Informe sua senha para continuar.</div>';
+
+    document.getElementById('senhaRestauracao').focus();
+    return;
+  }
+
+  const textoOriginal = botao.textContent;
+
+  botao.disabled = true;
+  botao.textContent = 'Restaurando...';
+
+  try {
+    await api(
+      'POST',
+      '/api/admin/configuracoes/restaurar-fabrica',
+      { senha }
+    );
+
+    alert(
+      'O sistema foi restaurado para o padrão de fábrica.'
+    );
+
+    localStorage.removeItem('token');
+    localStorage.removeItem('usuario');
+
+    window.location.href = '/login.html';
+  } catch (erro) {
+    aviso.innerHTML =
+      `<div class="aviso erro">${escapeHtml(erro.message)}</div>`;
+
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+
+    document.getElementById('senhaRestauracao').value = '';
+    document.getElementById('senhaRestauracao').focus();
+  }
+}
+
+function abrirDialogBackup() {
+  const dialog = document.getElementById(
+    'dialogBackup'
+  );
+
+  const senha = document.getElementById(
+    'senhaBackup'
+  );
+
+  const aviso = document.getElementById(
+    'avisoBackup'
+  );
+
+  senha.value = '';
+  aviso.innerHTML = '';
+
+  dialog.showModal();
+  senha.focus();
+}
+
+function fecharDialogBackup() {
+  document.getElementById(
+    'senhaBackup'
+  ).value = '';
+
+  document.getElementById(
+    'avisoBackup'
+  ).innerHTML = '';
+
+  document.getElementById(
+    'dialogBackup'
+  ).close();
+}
+
+async function confirmarCriacaoBackup() {
+  const senha = document.getElementById(
+    'senhaBackup'
+  ).value;
+
+  const aviso = document.getElementById(
+    'avisoBackup'
+  );
+
+  const botao = document.getElementById(
+    'btnConfirmarBackup'
+  );
+
+  aviso.innerHTML = '';
+
+  if (!senha) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Informe sua senha para continuar.</div>';
+
+    document.getElementById(
+      'senhaBackup'
+    ).focus();
+
+    return;
+  }
+
+  const textoOriginal = botao.textContent;
+
+  botao.disabled = true;
+  botao.textContent = 'Criando backup...';
+
+  try {
+    const fusoHorario =
+      Intl.DateTimeFormat()
+        .resolvedOptions()
+        .timeZone || 'UTC';
+
+    const resposta = await fetch(
+      '/api/admin/configuracoes/backup',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${getToken()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          senha,
+          fuso_horario: fusoHorario
+        })
+      }
+    );
+
+    if (!resposta.ok) {
+      const dados = await resposta
+        .json()
+        .catch(() => ({}));
+
+      throw new Error(
+        dados.erro ||
+        'Não foi possível criar o backup.'
+      );
+    }
+
+    const disposicao = resposta.headers.get(
+      'content-disposition'
+    ) || '';
+
+    const correspondencia = disposicao.match(
+      /filename="?([^";]+)"?/i
+    );
+
+    const nomeArquivo = correspondencia
+      ? correspondencia[1]
+      : 'backup-certificados.certbackup';
+
+    const arquivo = await resposta.blob();
+    const urlTemporaria = URL.createObjectURL(
+      arquivo
+    );
+
+    const link = document.createElement('a');
+
+    link.href = urlTemporaria;
+    link.download = nomeArquivo;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(urlTemporaria);
+    }, 1000);
+
+    fecharDialogBackup();
+  } catch (erro) {
+    aviso.innerHTML =
+      `<div class="aviso erro">${escapeHtml(erro.message)}</div>`;
+
+    document.getElementById(
+      'senhaBackup'
+    ).value = '';
+
+    document.getElementById(
+      'senhaBackup'
+    ).focus();
+  } finally {
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+  }
+}
+
+function abrirDialogRecuperacao() {
+  const arquivo = document.getElementById(
+    'arquivoBackup'
+  ).files[0];
+
+  if (!arquivo) {
+    alert(
+      'Selecione primeiro o arquivo .certbackup.'
+    );
+
+    document.getElementById(
+      'arquivoBackup'
+    ).focus();
+
+    return;
+  }
+
+  document.getElementById(
+    'arquivoRecuperacaoSelecionado'
+  ).textContent =
+    `Arquivo selecionado: ${arquivo.name}`;
+
+  document.getElementById(
+    'senhaRecuperacao'
+  ).value = '';
+
+  document.getElementById(
+    'avisoRecuperacao'
+  ).innerHTML = '';
+
+  const dialog = document.getElementById(
+    'dialogRecuperacao'
+  );
+
+  dialog.showModal();
+
+  document.getElementById(
+    'senhaRecuperacao'
+  ).focus();
+}
+
+function fecharDialogRecuperacao() {
+  document.getElementById(
+    'senhaRecuperacao'
+  ).value = '';
+
+  document.getElementById(
+    'avisoRecuperacao'
+  ).innerHTML = '';
+
+  document.getElementById(
+    'dialogRecuperacao'
+  ).close();
+}
+
+async function confirmarRecuperacaoBackup() {
+  const arquivo = document.getElementById(
+    'arquivoBackup'
+  ).files[0];
+
+  const senha = document.getElementById(
+    'senhaRecuperacao'
+  ).value;
+
+  const aviso = document.getElementById(
+    'avisoRecuperacao'
+  );
+
+  const botao = document.getElementById(
+    'btnConfirmarRecuperacao'
+  );
+
+  aviso.innerHTML = '';
+
+  if (!arquivo) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Selecione o arquivo de backup.</div>';
+
+    return;
+  }
+
+  if (!senha) {
+    aviso.innerHTML =
+      '<div class="aviso erro">Informe a senha utilizada na criação do backup.</div>';
+
+    document.getElementById(
+      'senhaRecuperacao'
+    ).focus();
+
+    return;
+  }
+
+  const confirmou = confirm(
+    'Todos os dados atuais serão substituídos pelos dados do backup. Deseja continuar?'
+  );
+
+  if (!confirmou) {
+    return;
+  }
+
+  const textoOriginal = botao.textContent;
+
+  botao.disabled = true;
+  botao.textContent = 'Recuperando...';
+
+  const formulario = new FormData();
+
+  formulario.append(
+    'backup',
+    arquivo
+  );
+
+  formulario.append(
+    'senha',
+    senha
+  );
+
+  try {
+    const resposta = await fetch(
+      '/api/admin/configuracoes/backup/restaurar',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: formulario
+      }
+    );
+
+    const dados = await resposta
+      .json()
+      .catch(() => ({}));
+
+    if (!resposta.ok) {
+      throw new Error(
+        dados.erro ||
+        'Não foi possível recuperar o backup.'
+      );
+    }
+
+    alert(
+      dados.mensagem ||
+      'Backup recuperado com sucesso.'
+    );
+
+    localStorage.removeItem('token');
+    localStorage.removeItem('usuario');
+
+    window.location.href = '/login.html';
+  } catch (erro) {
+    aviso.innerHTML =
+      `<div class="aviso erro">${escapeHtml(erro.message)}</div>`;
+
+    document.getElementById(
+      'senhaRecuperacao'
+    ).value = '';
+
+    document.getElementById(
+      'senhaRecuperacao'
+    ).focus();
+  } finally {
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+  }
+}
+
+  </script>
+</body>
+</html>

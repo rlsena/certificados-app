@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Meus Certificados</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="topo">
+    <div>
+      <h1>Meus Certificados</h1>
+      <p class="subtitulo" id="saudacao"></p>
+    </div>
+    <button class="secundario" onclick="logout()">Sair</button>
+  </div>
+
+  <h2>Treinamentos com certificado disponível</h2>
+  <div id="listaTreinamentos" class="card">Carregando…</div>
+
+  <h2>Minhas solicitações</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Treinamento</th><th>Status</th><th>Solicitado em</th><th></th></tr></thead>
+      <tbody id="listaSolicitacoes"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+const usuario = exigirLogin('aluno');
+if (usuario) {
+  document.getElementById('saudacao').textContent = `Olá, ${usuario.nome}`;
+  carregarTreinamentos();
+  carregarSolicitacoes();
+}
+
+async function carregarTreinamentos() {
+  const div = document.getElementById('listaTreinamentos');
+  try {
+    const treinamentos = await api('GET', '/api/aluno/treinamentos-disponiveis');
+    if (treinamentos.length === 0) {
+      div.innerHTML = '<p class="subtitulo">Nenhum treinamento com certificado liberado no momento.</p>';
+      return;
+    }
+    div.innerHTML = treinamentos.map(t => `
+      <div style="padding:10px 0; border-bottom:1px solid #e5e7eb;">
+        <strong>${t.titulo}</strong> ${t.subtitulo ? `— ${t.subtitulo}` : ''}<br>
+        <span class="subtitulo">Carga horária: ${t.carga_horaria} • Responsável: ${t.responsavel_nome}</span>
+        <br>
+        <button class="pequeno" onclick="abrirFormulario(${t.id}, '${t.titulo.replace(/'/g, "\\'")}', this)">Solicitar certificado</button>
+      </div>
+    `).join('');
+  } catch (e) {
+    div.innerHTML = `<div class="aviso erro">${e.message}</div>`;
+  }
+}
+
+function abrirFormulario(
+  treinamentoId,
+  titulo,
+  botao
+) {
+  const confirmouNome = confirm(
+    `Certificado de: ${titulo}\n\n` +
+    `Nome que será exibido:\n${usuario.nome}\n\n` +
+    'Os dados estão corretos?'
+  );
+
+  if (!confirmouNome) {
+    return;
+  }
+
+  const cpf = prompt(
+    'Digite seu CPF para confirmar a emissão:'
+  );
+
+  if (!cpf) {
+    return;
+  }
+
+  solicitar(
+  treinamentoId,
+  usuario.nome,
+  cpf,
+  botao
+);
+}
+
+async function solicitar(
+  treinamento_id,
+  nome,
+  cpf,
+  botao
+) {
+  const textoOriginal = botao.textContent;
+
+  botao.disabled = true;
+  botao.textContent =
+    'Gerando e assinando... Aguarde';
+
+  try {
+    await api(
+      'POST',
+      '/api/aluno/solicitar-certificado',
+      {
+        treinamento_id,
+        nome,
+        cpf
+      }
+    );
+
+    botao.textContent =
+      'Certificado disponível abaixo';
+
+    alert(
+      'Certificado gerado e assinado com sucesso!'
+    );
+
+    await carregarSolicitacoes();
+  } catch (e) {
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+
+    alert(`Erro: ${e.message}`);
+  }
+}
+
+let solicitacoesCarregadas = [];
+
+
+async function carregarSolicitacoes() {
+  const tbody = document.getElementById('listaSolicitacoes');
+  try {
+    const solicitacoes = await api('GET', '/api/aluno/minhas-solicitacoes');
+    solicitacoesCarregadas = solicitacoes;
+    tbody.innerHTML = solicitacoes.map(s => `
+      <tr>
+        <td>${s.treinamento_titulo}</td>
+        <td><span class="badge ${s.status}">${s.status}</span></td>
+        <td>${formatarDataSqlite(s.criado_em)}</td>
+ 
+<td>
+  ${
+    s.status === 'solicitado'
+      ? `
+        <button
+          type="button"
+          class="pequeno"
+          onclick="baixarCertificado(${s.id})"
+        >
+          Baixar PDF
+        </button>
+      `
+      : s.status === 'baixado'
+        ? `
+          <button
+            type="button"
+            class="pequeno"
+            disabled
+          >
+            Baixado
+          </button>
+        `
+        : ''
+  }
+</td>   
+      </tr>
+    `).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="aviso erro">${e.message}</div></td></tr>`;
+  }
+}
+
+function criarNomeArquivoCertificado(nomeAluno, treinamento) {
+  const limpar = valor => String(valor || '')
+    .replace(/[\\/:*?"<>|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const alunoLimpo = limpar(nomeAluno);
+  const treinamentoLimpo = limpar(treinamento);
+
+  return `Certificado - ${alunoLimpo} - ${treinamentoLimpo}.pdf`;
+}
+
+async function baixarCertificado(id) {
+
+const confirmou = confirm(
+    'Atenção: o certificado só poderá ser baixado uma única vez.\n\n' +
+    'Ao continuar, o download será registrado como realizado, mesmo que você cancele a janela de salvamento do navegador.\n' +
+    'Para realizar um novo download será necessário fazer uma requisição com a nossa equipe.\n\n' +
+    'Se deseja continuar agora, clique OK \n' +
+    'Ou clique CANCELAR para realizar o download em outro momento'
+  );
+
+  if (!confirmou) {
+    return;
+  }
+
+  try {
+    const solicitacao = solicitacoesCarregadas.find(
+      item => item.id === id
+    );
+
+    if (!solicitacao) {
+      throw new Error(
+        'Não foi possível identificar o certificado.'
+      );
+    }
+
+    const resposta = await fetch(
+      `/api/aluno/solicitacoes/${id}/pdf`,
+      {
+        headers: {
+          Authorization: `Bearer ${getToken()}`
+        }
+      }
+    );
+
+    if (!resposta.ok) {
+      const dados = await resposta
+        .json()
+        .catch(() => ({}));
+
+      throw new Error(
+        dados.erro ||
+        'Não foi possível baixar o certificado.'
+      );
+    }
+
+    const arquivo = await resposta.blob();
+    const urlTemporaria = URL.createObjectURL(arquivo);
+
+    const nomeArquivo = criarNomeArquivoCertificado(
+      usuario.nome,
+      solicitacao.treinamento_titulo
+    );
+
+    const link = document.createElement('a');
+    link.href = urlTemporaria;
+    link.download = nomeArquivo;
+
+    document.body.appendChild(link);
+link.click();
+link.remove();
+
+setTimeout(() => {
+  URL.revokeObjectURL(urlTemporaria);
+}, 1000);
+
+await carregarSolicitacoes();
+await carregarTreinamentos();
+
+
+  } catch (e) {
+    alert(`Erro: ${e.message}`);
+  }
+}
+</script>
+</body>
+</html>

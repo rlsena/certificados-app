@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Entrar — Sistema de Certificados</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container" style="max-width:420px; margin-top: 60px;">
+  <h1>Sistema de Certificados</h1>
+  <p class="subtitulo">Entre com seu email e senha</p>
+
+  <div class="card">
+    <label>Email</label>
+    <input id="email" type="email" placeholder="voce@exemplo.com">
+    <label>Senha</label>
+    <input id="senha" type="password" placeholder="••••••••">
+    <button onclick="entrar()">Entrar</button>
+    <div id="avisoLogin"></div>
+  </div>
+
+  <p class="subtitulo">Novas contas são criadas pela administração do sistema.</p>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function verificarInicializacao() {
+  try {
+    const status = await api('GET', '/api/auth/status-inicializacao');
+
+    if (!status.sistemaInicializado) {
+      window.location.href = '/setup.html';
+    }
+  } catch (e) {
+    document.getElementById('avisoLogin').innerHTML =
+      `<div class="aviso erro">Não foi possível verificar o estado do sistema.</div>`;
+  }
+}
+
+async function entrar() {
+  const aviso = document.getElementById('avisoLogin');
+  aviso.innerHTML = '';
+  try {
+    const dados = await api('POST', '/api/auth/login', {
+      email: document.getElementById('email').value,
+      senha: document.getElementById('senha').value,
+    });
+    localStorage.setItem('token', dados.token);
+    localStorage.setItem('usuario', JSON.stringify(dados.usuario));
+    window.location.href = dados.usuario.papel === 'admin' ? '/admin/' : '/aluno/';
+  } catch (e) {
+    aviso.innerHTML = `<div class="aviso erro">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+verificarInicializacao();
+</script>
+</body>
+</html>
